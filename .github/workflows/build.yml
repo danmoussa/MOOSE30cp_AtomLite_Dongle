@@ -1,0 +1,47 @@
+# Builds the MOOSE30 firmware with the real ESP-IDF toolchain and runs the PC tests
+# on every push, so a broken build shows up on GitHub before anything is flashed.
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with ESP-IDF v5.3
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.3
+          target: esp32
+          path: firmware
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moose30-firmware
+          path: |
+            firmware/build/moose30.bin
+            firmware/build/bootloader/bootloader.bin
+            firmware/build/partition_table/partition-table.bin
+            firmware/build/flasher_args.json
+
+  pc-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Frame codec + ADPCM cross-check
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -o tests/test_codec tests/test_codec.c firmware/main/frame_codec.c firmware/main/adpcm.c
+          python3 tests/test_crosscheck.py
+      - name: Fuzz the decoder with sanitizers
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o tests/fuzz_codec tests/fuzz_codec.c firmware/main/frame_codec.c firmware/main/adpcm.c
+          ./tests/fuzz_codec
+      - name: Laptop tool against a simulated adapter
+        run: python3 tests/sim_device.py
+      - name: Audio clock-drift simulation (5 minutes per case)
+        run: python3 tests/sim_audio_drift.py 5

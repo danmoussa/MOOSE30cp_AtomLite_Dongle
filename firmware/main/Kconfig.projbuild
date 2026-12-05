@@ -1,0 +1,31 @@
+menu "MOOSE30"
+
+    config MOOSE30_SSID
+        string "Hotspot SSID"
+        default "MOOSE30"
+        help
+            Name of the Wi-Fi hotspot the iPhone joins. Reported to the Car Thing
+            in the IDENT reply, so Prelude hands the iPhone this exact name.
+
+    config MOOSE30_PASSPHRASE
+        string "Hotspot WPA2 passphrase (8-63 characters)"
+        default "moose30-carplay"
+
+    config MOOSE30_CHANNEL
+        int "Hotspot channel (2.4 GHz, 1-13)"
+        range 1 13
+        default 6
+
+    config MOOSE30_UART_BAUD
+        int "Serial link baud rate"
+        default 1500000
+        help
+            The Atom Lite's FTDI chip tops out at 1.5 Mbaud (printed on the
+            board label). Lower it if the bench test shows CRC errors.
+
+    config MOOSE30_LED_BRIGHTNESS
+        int "Status LED brightness (1-255)"
+        range 1 255
+        default 24
+
+endmenu
