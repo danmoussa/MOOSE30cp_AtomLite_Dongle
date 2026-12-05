@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# ESP-IDF build artifacts
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+firmware/managed_components/
+
+# C test binaries and sanitizer artifacts
+tests/test_codec
+tests/fuzz_codec
+tests/*.dSYM/
+
+# Python caches
+__pycache__/
+*.py[cod]
